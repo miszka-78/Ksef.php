@@ -1,6 +1,7 @@
 <?php
 /**
- * Application configuration settings
+ * KSeF 2.0 Application Configuration
+ * Production-ready configuration for the Polish National e-Invoice System
  */
 
 // Session configuration
@@ -9,20 +10,34 @@ ini_set('session.use_only_cookies', 1);
 ini_set('session.cookie_secure', 1);
 
 // Application settings
-define('APP_NAME', 'KSeF Invoice Manager');
-define('APP_VERSION', '1.0.1');
+define('APP_NAME', 'KSeF 2.0 Invoice Manager');
+define('APP_VERSION', '2.0.0');
 define('DEFAULT_TIMEZONE', 'Europe/Warsaw');
 
 // Set default timezone
 date_default_timezone_set(DEFAULT_TIMEZONE);
 
-// KSeF API URLs
+// KSeF 2.0 API URLs
 define('KSEF_API_PROD_URL', 'https://ksef.mf.gov.pl/api');
 define('KSEF_API_TEST_URL', 'https://ksef-test.mf.gov.pl/api');
 define('KSEF_API_DEMO_URL', 'https://ksef-demo.mf.gov.pl/api');
 
-// Default API environment
-define('KSEF_API_DEFAULT_ENV', 'test'); // Options: 'prod', 'test', 'demo'
+// Default API environment - PRODUCTION
+define('KSEF_API_DEFAULT_ENV', 'prod');
+
+// KSeF 2.0 public key endpoints for certificate encryption
+define('KSEF_PUBLIC_KEY_PROD', 'https://ksef.mf.gov.pl/api/online/Certificate/Pem');
+define('KSEF_PUBLIC_KEY_TEST', 'https://ksef-test.mf.gov.pl/api/online/Certificate/Pem');
+define('KSEF_PUBLIC_KEY_DEMO', 'https://ksef-demo.mf.gov.pl/api/online/Certificate/Pem');
+
+// KSeF 2.0 session timeout (in seconds) - 2 hours
+define('KSEF_SESSION_TIMEOUT', 7200);
+
+// Certificate storage directory
+define('CERT_DIR', __DIR__ . '/../certificates/');
+
+// KSeF 2.0 XML namespace for FA(2) invoice schema
+define('KSEF_FA2_NAMESPACE', 'http://crd.gov.pl/wzor/2023/06/29/12648/');
 
 // User roles
 define('ROLE_ADMIN', 'admin');
@@ -37,13 +52,11 @@ define('TEMPLATE_DIR', __DIR__ . '/../templates/');
 define('EXPORT_DIR', __DIR__ . '/../exports/');
 define('INVOICE_ARCHIVE_DIR', __DIR__ . '/../archives/');
 
-// Ensure export and archive directories exist
-if (!file_exists(EXPORT_DIR)) {
-    mkdir(EXPORT_DIR, 0755, true);
-}
-
-if (!file_exists(INVOICE_ARCHIVE_DIR)) {
-    mkdir(INVOICE_ARCHIVE_DIR, 0755, true);
+// Ensure required directories exist
+foreach ([EXPORT_DIR, INVOICE_ARCHIVE_DIR, CERT_DIR] as $dir) {
+    if (!file_exists($dir)) {
+        mkdir($dir, 0700, true);
+    }
 }
 
 // Error reporting
@@ -65,3 +78,9 @@ require_once __DIR__ . '/../includes/functions.php';
 
 // Include class autoloader
 require_once __DIR__ . '/../includes/autoloader.php';
+
+// Autoload Composer packages if available
+$composerAutoload = __DIR__ . '/../vendor/autoload.php';
+if (file_exists($composerAutoload)) {
+    require_once $composerAutoload;
+}

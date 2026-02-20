@@ -1,0 +1,24 @@
+# Dependencies
+/vendor/
+composer.lock
+
+# Certificates (sensitive files)
+certificates/*.pfx
+certificates/*.p12
+certificates/*.pem
+certificates/*.key
+certificates/*.crt
+certificates/*.cer
+!certificates/.gitkeep
+
+# Cached KSeF public keys
+certificates/ksef_public_*.pem
+
+# Environment
+.env
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
